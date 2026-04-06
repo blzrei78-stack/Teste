@@ -1,0 +1,444 @@
+// ========================
+// src/main.tsx
+// ========================
+import { createRoot } from 'react-dom/client'
+import App from './App.tsx'
+import './index.css'
+
+createRoot(document.getElementById("root")!).render(<App />);
+
+// ========================
+// src/index.css
+// ========================
+/*
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+
+@layer base {
+  :root {
+    --background: 220 20% 7%;
+    --foreground: 0 0% 95%;
+    --card: 220 18% 10%;
+    --card-foreground: 0 0% 95%;
+    --popover: 220 18% 10%;
+    --popover-foreground: 0 0% 95%;
+    --primary: 25 95% 53%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 15% 15%;
+    --secondary-foreground: 0 0% 90%;
+    --muted: 220 15% 15%;
+    --muted-foreground: 220 10% 55%;
+    --accent: 25 95% 53%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 220 15% 18%;
+    --input: 220 15% 18%;
+    --ring: 25 95% 53%;
+    --radius: 0.75rem;
+    --sidebar-background: 220 18% 10%;
+    --sidebar-foreground: 0 0% 95%;
+    --sidebar-primary: 25 95% 53%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 15% 15%;
+    --sidebar-accent-foreground: 0 0% 90%;
+    --sidebar-border: 220 15% 18%;
+    --sidebar-ring: 25 95% 53%;
+    --font-heading: 'Oswald', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --gradient-primary: linear-gradient(135deg, hsl(25 95% 53%), hsl(15 90% 45%));
+    --gradient-dark: linear-gradient(180deg, hsl(220 20% 7%) 0%, hsl(220 20% 4%) 100%);
+    --shadow-glow: 0 0 30px hsl(25 95% 53% / 0.3);
+  }
+}
+
+@layer base {
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground; font-family: var(--font-body); }
+  h1,h2,h3,h4,h5,h6 { font-family: var(--font-heading); }
+}
+
+@layer utilities {
+  .text-gradient { @apply bg-clip-text text-transparent; background-image: var(--gradient-primary); }
+  .glow-shadow { box-shadow: var(--shadow-glow); }
+}
+*/
+
+// ========================
+// src/App.tsx
+// ========================
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { Toaster as Sonner } from "@/components/ui/sonner";
+import { Toaster } from "@/components/ui/toaster";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import Index from "./pages/Index.tsx";
+import NotFound from "./pages/NotFound.tsx";
+
+const queryClient = new QueryClient();
+
+const App = () => (
+  <QueryClientProvider client={queryClient}>
+    <TooltipProvider>
+      <Toaster />
+      <Sonner />
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<Index />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </BrowserRouter>
+    </TooltipProvider>
+  </QueryClientProvider>
+);
+
+export default App;
+
+// ========================
+// src/pages/Index.tsx
+// ========================
+import Navbar from "@/components/Navbar";
+import HeroSection from "@/components/HeroSection";
+import AboutSection from "@/components/AboutSection";
+import ServicesSection from "@/components/ServicesSection";
+import PlansSection from "@/components/PlansSection";
+import Footer from "@/components/Footer";
+
+const Index = () => (
+  <>
+    <Navbar />
+    <HeroSection />
+    <AboutSection />
+    <ServicesSection />
+    <PlansSection />
+    <Footer />
+  </>
+);
+
+export default Index;
+
+// ========================
+// src/components/Navbar.tsx
+// ========================
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Menu, X } from "lucide-react";
+
+const links = [
+  { href: "#sobre", label: "Sobre" },
+  { href: "#servicos", label: "Serviços" },
+  { href: "#planos", label: "Planos" },
+];
+
+const Navbar = () => {
+  const [open, setOpen] = useState(false);
+  return (
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border/50">
+      <div className="container mx-auto px-6 h-16 flex items-center justify-between">
+        <a href="#" className="font-heading text-xl font-bold uppercase tracking-wide">
+          <span className="text-foreground">ACP</span>{" "}
+          <span className="text-primary">Corpo Perfeito</span>
+        </a>
+        <div className="hidden md:flex items-center gap-6">
+          {links.map((l) => (
+            <a key={l.href} href={l.href} className="text-sm text-muted-foreground hover:text-foreground transition-colors">{l.label}</a>
+          ))}
+          <Button size="sm" asChild>
+            <a href="https://wa.me/5521993393419" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+          </Button>
+        </div>
+        <button className="md:hidden text-foreground" onClick={() => setOpen(!open)}>
+          {open ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+        </button>
+      </div>
+      {open && (
+        <div className="md:hidden bg-background border-b border-border px-6 py-4 space-y-3">
+          {links.map((l) => (
+            <a key={l.href} href={l.href} onClick={() => setOpen(false)} className="block text-sm text-muted-foreground hover:text-foreground">{l.label}</a>
+          ))}
+          <Button size="sm" className="w-full" asChild>
+            <a href="https://wa.me/5521993393419" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+          </Button>
+        </div>
+      )}
+    </nav>
+  );
+};
+
+export default Navbar;
+
+// ========================
+// src/components/HeroSection.tsx
+// ========================
+import heroImg from "@/assets/hero-gym.jpg";
+import { Button } from "@/components/ui/button";
+import { Star, MapPin, Clock } from "lucide-react";
+
+const HeroSection = () => {
+  return (
+    <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+      <img src={heroImg} alt="Interior da academia ACP Corpo Perfeito" className="absolute inset-0 w-full h-full object-cover" width={1920} height={1080} />
+      <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/60 to-background" />
+      <div className="relative z-10 container mx-auto px-6 text-center">
+        <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-2 mb-6">
+          <div className="flex items-center gap-0.5">
+            {[...Array(5)].map((_, i) => (
+              <Star key={i} className={`w-4 h-4 ${i < 4 ? 'fill-primary text-primary' : 'fill-primary/60 text-primary/60'}`} />
+            ))}
+          </div>
+          <span className="text-sm font-medium text-foreground">4,6 · 260 avaliações</span>
+        </div>
+        <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold uppercase tracking-tight mb-4">
+          <span className="text-foreground">ACP</span>{" "}
+          <span className="text-gradient">Corpo Perfeito</span>
+        </h1>
+        <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-4">
+          Transforme seu corpo e sua vida. A melhor academia de Vaz Lobo, Rio de Janeiro.
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-4 text-sm text-muted-foreground mb-8">
+          <span className="inline-flex items-center gap-1.5"><Clock className="w-4 h-4 text-primary" />Seg a Sáb · 06:00</span>
+          <span className="inline-flex items-center gap-1.5"><MapPin className="w-4 h-4 text-primary" />Vaz Lobo, Rio de Janeiro</span>
+        </div>
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <Button size="lg" className="text-lg px-8 py-6 glow-shadow" asChild>
+            <a href="https://wa.me/5521993393419" target="_blank" rel="noopener noreferrer">Fale Conosco no WhatsApp</a>
+          </Button>
+          <Button variant="outline" size="lg" className="text-lg px-8 py-6" asChild>
+            <a href="#planos">Ver Planos</a>
+          </Button>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default HeroSection;
+
+// ========================
+// src/components/AboutSection.tsx
+// ========================
+import { MapPin, Clock, Phone, Star } from "lucide-react";
+
+const info = [
+  { icon: MapPin, label: "Endereço", value: "Av. Min. Edgard Romero, 787 - Vaz Lobo, Rio de Janeiro - RJ, 21360-202" },
+  { icon: Clock, label: "Horário", value: "Segunda a Sábado, a partir das 06:00" },
+  { icon: Phone, label: "Contato", value: "(21) 99339-3419" },
+  { icon: Star, label: "Avaliação", value: "4,6 estrelas · 260 avaliações no Google" },
+];
+
+const AboutSection = () => (
+  <section id="sobre" className="py-20">
+    <div className="container mx-auto px-6">
+      <h2 className="text-4xl md:text-5xl font-bold uppercase text-center mb-4">
+        Sobre <span className="text-gradient">Nós</span>
+      </h2>
+      <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-12">
+        Há anos transformando vidas em Vaz Lobo. Equipamentos modernos, profissionais qualificados e um ambiente que inspira resultados.
+      </p>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+        {info.map((item) => (
+          <div key={item.label} className="flex items-start gap-4 rounded-xl border border-border bg-card p-6">
+            <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
+              <item.icon className="w-6 h-6 text-primary" />
+            </div>
+            <div>
+              <h3 className="font-semibold text-foreground mb-1">{item.label}</h3>
+              <p className="text-sm text-muted-foreground">{item.value}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
+export default AboutSection;
+
+// ========================
+// src/components/ServicesSection.tsx
+// ========================
+import { Dumbbell, Users, Heart, Zap } from "lucide-react";
+
+const services = [
+  { icon: Dumbbell, title: "Musculação", desc: "Equipamentos de última geração para todos os níveis." },
+  { icon: Heart, title: "Cardio", desc: "Esteiras, bicicletas e elípticos para queimar calorias." },
+  { icon: Users, title: "Aulas em Grupo", desc: "Spinning, funcional, dança e muito mais." },
+  { icon: Zap, title: "Personal Trainer", desc: "Acompanhamento personalizado para seus objetivos." },
+];
+
+const ServicesSection = () => (
+  <section id="servicos" className="py-20 bg-card/50">
+    <div className="container mx-auto px-6">
+      <h2 className="text-4xl md:text-5xl font-bold uppercase text-center mb-12">
+        Nossos <span className="text-gradient">Serviços</span>
+      </h2>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl mx-auto">
+        {services.map((s) => (
+          <div key={s.title} className="group rounded-xl border border-border bg-card p-8 text-center transition-all hover:border-primary/50 hover:shadow-[0_0_20px_hsl(25_95%_53%/0.1)]">
+            <div className="mx-auto w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center mb-5 group-hover:bg-primary/20 transition-colors">
+              <s.icon className="w-7 h-7 text-primary" />
+            </div>
+            <h3 className="text-xl font-bold uppercase mb-2 text-foreground">{s.title}</h3>
+            <p className="text-sm text-muted-foreground">{s.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
+export default ServicesSection;
+
+// ========================
+// src/components/PlansSection.tsx
+// ========================
+import { Button } from "@/components/ui/button";
+import { Check, Clock } from "lucide-react";
+
+interface Plan {
+  name: string;
+  subtitle?: string;
+  price: string;
+  features: string[];
+  highlight?: boolean;
+}
+
+interface UnitPlans {
+  unit: string;
+  hours: string;
+  plans: Plan[];
+}
+
+const units: UnitPlans[] = [
+  {
+    unit: "Vigário Geral",
+    hours: "Seg a Sex: 05:00–22:30 · Sáb: 07:00–13:00 · Feriados: 08:00–13:00",
+    plans: [
+      { name: "Mensalidade", subtitle: "Dinheiro", price: "110", features: ["Musculação", "Cardio", "Aulas em Grupo", "Vestiário"] },
+      { name: "Mensalidade", subtitle: "Cartão Débito/Crédito", price: "115", features: ["Musculação", "Cardio", "Aulas em Grupo", "Vestiário"] },
+      { name: "Pacote Completo", subtitle: "Avaliação + Matrícula + Mensalidade", price: "160", features: ["Avaliação Física", "Matrícula", "1ª Mensalidade", "Musculação", "Cardio", "Aulas em Grupo"], highlight: true },
+    ],
+  },
+  {
+    unit: "Jardim América",
+    hours: "Seg a Sex: 05:00–23:00 · Sáb: 07:00–13:00 · Feriados: 08:00–13:00",
+    plans: [
+      { name: "Mensalidade", subtitle: "Dinheiro", price: "110", features: ["Musculação", "Cardio", "Aulas em Grupo", "Vestiário"] },
+      { name: "Mensalidade", subtitle: "Cartão Débito/Crédito", price: "115", features: ["Musculação", "Cardio", "Aulas em Grupo", "Vestiário"] },
+      { name: "Pacote Completo", subtitle: "Avaliação + Matrícula + Mensalidade", price: "160", features: ["Avaliação Física", "Matrícula", "1ª Mensalidade", "Musculação", "Cardio", "Aulas em Grupo"], highlight: true },
+    ],
+  },
+  {
+    unit: "Madureira",
+    hours: "Seg a Sex: 06:00–23:00 · Sáb: 07:00–14:00 · Feriados: 08:00–13:00",
+    plans: [
+      { name: "Mensalidade", price: "105", features: ["Musculação", "Cardio", "Aulas em Grupo", "Vestiário"] },
+      { name: "Plano Trimestral", price: "105", subtitle: "por mês", features: ["3 meses de acesso", "Musculação", "Cardio", "Aulas em Grupo"] },
+      { name: "Plano Semestral", price: "95", subtitle: "por mês", features: ["6 meses de acesso", "Musculação", "Cardio", "Aulas em Grupo"], highlight: true },
+      { name: "Plano Família", price: "100", subtitle: "por pessoa/mês", features: ["Desconto especial", "Musculação", "Cardio", "Aulas em Grupo"] },
+      { name: "Pacote Completo", subtitle: "Mensalidade + Avaliação + Matrícula", price: "140", features: ["Avaliação Física", "Matrícula", "1ª Mensalidade", "Musculação", "Cardio"] },
+    ],
+  },
+];
+
+const PlanCard = ({ plan }: { plan: Plan }) => (
+  <div className={`rounded-xl border p-5 flex flex-col ${plan.highlight ? "border-primary bg-primary/5 glow-shadow" : "border-border bg-card"}`}>
+    {plan.highlight && <span className="text-xs font-semibold uppercase tracking-wider text-primary mb-2">Melhor Custo-Benefício</span>}
+    <h3 className="text-lg font-bold uppercase text-foreground">{plan.name}</h3>
+    {plan.subtitle && <p className="text-xs text-muted-foreground mt-0.5">{plan.subtitle}</p>}
+    <div className="mt-3 mb-4"><span className="text-3xl font-bold text-foreground">R$ {plan.price}</span></div>
+    <ul className="space-y-2 mb-6 flex-1">
+      {plan.features.map((f) => (
+        <li key={f} className="flex items-center gap-2 text-xs text-muted-foreground">
+          <Check className="w-3.5 h-3.5 text-primary flex-shrink-0" />{f}
+        </li>
+      ))}
+    </ul>
+    <Button variant={plan.highlight ? "default" : "outline"} size="sm" className="w-full" asChild>
+      <a href="https://wa.me/5521993393419" target="_blank" rel="noopener noreferrer">Matricule-se</a>
+    </Button>
+  </div>
+);
+
+const PlansSection = () => (
+  <section id="planos" className="py-20">
+    <div className="container mx-auto px-6">
+      <h2 className="text-4xl md:text-5xl font-bold uppercase text-center mb-4">
+        Nossos <span className="text-gradient">Planos</span>
+      </h2>
+      <p className="text-muted-foreground text-center max-w-xl mx-auto mb-12">
+        Escolha o plano ideal para alcançar seus objetivos.
+      </p>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {units.map((u) => (
+          <div key={u.unit}>
+            <h3 className="text-2xl font-bold uppercase text-center mb-2">
+              <span className="text-gradient">{u.unit}</span>
+            </h3>
+            <p className="text-xs text-muted-foreground text-center mb-6 flex items-center justify-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-primary" />{u.hours}
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {u.plans.map((plan, i) => <PlanCard key={`${u.unit}-${i}`} plan={plan} />)}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
+export default PlansSection;
+
+// ========================
+// src/components/Footer.tsx
+// ========================
+const Footer = () => (
+  <footer className="border-t border-border py-8">
+    <div className="container mx-auto px-6 text-center">
+      <p className="text-sm text-muted-foreground">
+        © {new Date().getFullYear()} ACP Academia Corpo Perfeito. Todos os direitos reservados.
+      </p>
+      <p className="text-xs text-muted-foreground mt-1">
+        Av. Min. Edgard Romero, 787 - Vaz Lobo, Rio de Janeiro - RJ
+      </p>
+    </div>
+  </footer>
+);
+
+export default Footer;
+
+// ========================
+// src/components/NavLink.tsx
+// ========================
+import { NavLink as RouterNavLink, NavLinkProps } from "react-router-dom";
+import { forwardRef } from "react";
+import { cn } from "@/lib/utils";
+
+interface NavLinkCompatProps extends Omit<NavLinkProps, "className"> {
+  className?: string;
+  activeClassName?: string;
+  pendingClassName?: string;
+}
+
+const NavLink = forwardRef<HTMLAnchorElement, NavLinkCompatProps>(
+  ({ className, activeClassName, pendingClassName, to, ...props }, ref) => {
+    return (
+      <RouterNavLink
+        ref={ref}
+        to={to}
+        className={({ isActive, isPending }) =>
+          cn(className, isActive && activeClassName, isPending && pendingClassName)
+        }
+        {...props}
+      />
+    );
+  },
+);
+
+NavLink.displayName = "NavLink";
+
+export { NavLink };
